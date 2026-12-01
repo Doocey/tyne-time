@@ -1,4 +1,4 @@
-import { getCollection } from "astro:content";
+import { getSortedPosts } from "@utils/posts";
 import { slugify } from "@utils/slugify";
 
 export async function GET({ request }) {
@@ -9,7 +9,7 @@ export async function GET({ request }) {
     ? `https://www.tynetime.com`
     : `${protocol}//${hostname}:${port}`;
 
-  const posts = await getCollection("posts");
+  const posts = await getSortedPosts();
 
   const categories = [
     ...new Set(posts.map((post) => post.data.categories).flat())
@@ -30,7 +30,7 @@ export async function GET({ request }) {
 
   primaryPagesXmlString.push(`<url>
     <loc>${baseUrl}/</loc>
-    <lastmod>${new Date(posts.at(-1).data.date).toISOString()}</lastmod>
+    <lastmod>${posts[0].data.date.toISOString()}</lastmod>
     </url>`);
 
   const postsXmlString = posts.map(
@@ -55,7 +55,7 @@ export async function GET({ request }) {
 
   const completeXmlString = [
     ...primaryPagesXmlString.reverse(),
-    ...postsXmlString.reverse(),
+    ...postsXmlString,
     ...categoriesXmlString
   ];
 

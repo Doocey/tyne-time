@@ -1,12 +1,9 @@
 import rss from "@astrojs/rss";
-import { getCollection } from "astro:content";
+import { getSortedPosts } from "@utils/posts";
 import { SITE_TITLE, SITE_DESCRIPTION } from "../consts";
 
 export async function GET(context) {
-  const posts = (await getCollection("posts")).sort(
-    (a, b) =>
-      Date.parse(b.data.date.toString()) - Date.parse(a.data.date.toString())
-  );
+  const posts = await getSortedPosts();
 
   return rss({
     xmlns: {
