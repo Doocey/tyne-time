@@ -7,17 +7,19 @@ const description =
   "A frequently updated list of TV channels across the world showing the next Newcastle United game. If NUFC's fixture is being broadcast live somewhere, it should be here.";
 const image = "/images/nufc-tv-fixtures.png";
 
-const response = await fetch(import.meta.env.TV_FIXTURES_URL);
-const { date, fixture, listings } = await response.json();
+const {
+  fixture,
+  date,
+  listings = []
+} = await fetch(import.meta.env.TV_FIXTURES_URL).then((res) => res.json());
 
-const formattedDate = `(${new Date(date).toLocaleString("en-GB", {
-  year: "numeric",
-  month: "numeric",
-  day: "numeric",
-  hour: "numeric",
-  minute: "numeric",
-  timeZone: "Europe/London"
-})})`;
+const formattedDate =
+  date &&
+  new Date(date).toLocaleString("en-GB", {
+    dateStyle: "short",
+    timeStyle: "short",
+    timeZone: "Europe/London"
+  });
 ---
 
 <BaseLayout title={title} description={description} image={image}>
@@ -31,47 +33,37 @@ const formattedDate = `(${new Date(date).toLocaleString("en-GB", {
 
   <p>Feel free to bookmark for future use.</p>
 
-  <h2>
-    {
-      listings && date ? (
-        <>
-          {fixture}
-          <span>{formattedDate}</span>
-        </>
-      ) : (
-        ""
-      )
-    }
-  </h2>
-
   {
-    listings?.length && (
+    date && listings.length > 0 ? (
       <>
+        <h2>
+          {fixture}
+          <span>({formattedDate})</span>
+        </h2>
         <table>
-          <thead>
-            <tbody>
-              {listings.map(({ country, channels }): HTMLTableRowElement => {
-                return (
-                  <tr>
-                    <td>
-                      <strong>
-                        {country.name === "UK" ? "UK & Ireland" : country.name}
-                      </strong>
-                    </td>
-                    <td>
-                      {channels.map((channel: string) => (
-                        <>
-                          {channel} <br />
-                        </>
-                      ))}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </thead>
+          <tbody>
+            {listings.map(({ country, channels }) => (
+              <tr>
+                <td>
+                  <strong>{country.name}</strong>
+                </td>
+                <td>
+                  {channels.map((channel: string) => (
+                    <>
+                      {channel} <br />
+                    </>
+                  ))}
+                </td>
+              </tr>
+            ))}
+          </tbody>
         </table>
       </>
+    ) : (
+      <p>
+        No TV listings available at the minute, check back closer to the next
+        match.
+      </p>
     )
   }
 </BaseLayout>

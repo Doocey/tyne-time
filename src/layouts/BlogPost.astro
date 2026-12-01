@@ -21,7 +21,18 @@ const { title, excerpt, description, url, date, image, image_alt, categories } =
       excerpt ||
       `${createExcerpt({ body: Astro.props.body, characterLimit: 140 }).trim()} ...`}
     image={image?.src}
-  />
+  >
+    <JSONBlogSchema
+      title={title}
+      description={description ||
+        excerpt ||
+        createExcerpt({ body: Astro.props.body, characterLimit: 140 }).trim()}
+      url={url}
+      date={date}
+      image={image?.src}
+      categories={categories}
+    />
+  </Head>
   <style>
     main {
       width: calc(100% - 2em);
@@ -92,17 +103,6 @@ const { title, excerpt, description, url, date, image, image_alt, categories } =
       }
     }
   </style>
-
-  <JSONBlogSchema
-    title={title}
-    description={description ||
-      excerpt ||
-      createExcerpt({ body: Astro.props.body, characterLimit: 140 }).trim()}
-    url={url}
-    date={date}
-    image={image?.src}
-    categories={categories}
-  />
 
   <body>
     <Header />

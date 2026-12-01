@@ -10,7 +10,7 @@ const postsCollection = defineCollection({
       url: z.string(),
       image: image().optional(),
       image_alt: z.string().optional(),
-      categories: z.array(z.string()).optional()
+      categories: z.array(z.string()).min(1)
     })
 });
 

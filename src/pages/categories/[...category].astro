@@ -1,29 +1,18 @@
 ---
-import { getCollection } from "astro:content";
 import BaseLayout from "@layouts/BaseLayout.astro";
+import { getSortedPosts } from "@utils/posts";
 import { slugify, unslugify } from "@utils/slugify";
 
-import type { CollectionEntry } from "astro:content";
-
 export async function getStaticPaths() {
-  const posts = await getCollection("posts");
+  const posts = await getSortedPosts();
+  const categories = [...new Set(posts.flatMap((post) => post.data.categories))];
 
-  const categories = [
-    ...new Set(posts.map((post) => post.data.categories).flat())
-  ];
-
-  return categories?.map((category: string) => {
-    const filteredPosts = posts.filter((post: CollectionEntry<"posts">) => {
-      return post?.data?.categories?.includes(category);
-    });
-
-    const slugifiedCategories = slugify(category);
-
-    return {
-      params: { category: slugifiedCategories },
-      props: { posts: filteredPosts }
-    };
-  });
+  return categories.map((category) => ({
+    params: { category: slugify(category) },
+    props: {
+      posts: posts.filter((post) => post.data.categories.includes(category))
+    }
+  }));
 }
 
 const { category } = Astro.params;
@@ -36,10 +25,10 @@ const { posts } = Astro.props;
   </h2>
   <ol>
     {
-      posts?.map((post) => (
-        <a href={post.data.url}>
-          <li>{post.data.title}</li>
-        </a>
+      posts.map((post) => (
+        <li>
+          <a href={post.data.url}>{post.data.title}</a>
+        </li>
       ))
     }
   </ol>

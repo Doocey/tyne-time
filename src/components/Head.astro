@@ -57,4 +57,7 @@ const formattedTitle =
   <meta property="twitter:title" content={formattedTitle} />
   <meta property="twitter:description" content={description || excerpt} />
   <meta property="twitter:image" content={new URL(image, Astro.url)} />
+
+  <!-- Page-specific head content; structured data -->
+  <slot />
 </head>
