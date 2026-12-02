@@ -29,7 +29,6 @@ const { post } = Astro.props;
           src={post.data.image || "/images/tyne-time-nufc-blog.jpg"}
           alt={post.data.image_alt || post.data.title}
           width={540}
-          height={360}
           style={!post.data.image ? { filter: "blur(6px)" } : ""}
         />
       )

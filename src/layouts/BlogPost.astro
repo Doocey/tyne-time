@@ -131,7 +131,7 @@ const { title, excerpt, description, url, date, image, image_alt, categories } =
           <slot />
           <!-- Article End -->
           <hr />
-          <SharePost title={title} description={description} />
+          <SharePost url={new URL(url, Astro.site).href} title={title} description={description} />
         </div>
         <AuthorBio />
       </article>

@@ -10,10 +10,11 @@ const BUTTONS = [TwitterShareButton, FacebookShareButton, RedditShareButton];
 
 interface Props {
   title: string;
+  url: string;
   description?: string;
 }
 
-const { title, description } = Astro.props;
+const { title, url, description } = Astro.props;
 ---
 
 <section id="social-share-article">
@@ -21,6 +22,7 @@ const { title, description } = Astro.props;
   <SocialShare
     buttons={BUTTONS}
     title={title}
+    url={url}
     description={description}
     via="TyneTime"
   />
