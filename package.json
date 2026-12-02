@@ -2,6 +2,9 @@
   "name": "tyne-time",
   "type": "module",
   "version": "1.0.0",
+  "engines": {
+    "node": ">=22.23.4"
+  },
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
@@ -10,9 +13,10 @@
     "astro": "astro"
   },
   "dependencies": {
+    "@astrojs/markdown-remark": "^7.3.10",
     "@astrojs/rss": "^4.0.20",
     "@fontsource/pt-serif": "^5.2.8",
-    "astro": "^6.4.8",
+    "astro": "^7.4.14",
     "astro-social-share": "^2.2.0",
     "micromark": "^4.0.2"
   },
