@@ -7,11 +7,20 @@ const description =
   "A frequently updated list of TV channels across the world showing the next Newcastle United game. If NUFC's fixture is being broadcast live somewhere, it should be here.";
 const image = "/images/nufc-tv-fixtures.png";
 
-const {
-  fixture,
-  date,
-  listings = []
-} = await fetch(import.meta.env.TV_FIXTURES_URL).then((res) => res.json());
+interface TvListing {
+  country: { name: string };
+  channels: string[];
+}
+
+interface TvFixtures {
+  fixture?: string;
+  date?: string;
+  listings?: TvListing[];
+}
+
+const { fixture, date, listings = [] }: TvFixtures = await fetch(
+  import.meta.env.TV_FIXTURES_URL
+).then((res) => res.json());
 
 const formattedDate =
   date &&
@@ -48,7 +57,7 @@ const formattedDate =
                   <strong>{country.name}</strong>
                 </td>
                 <td>
-                  {channels.map((channel: string) => (
+                  {channels.map((channel) => (
                     <>
                       {channel} <br />
                     </>

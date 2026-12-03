@@ -1,14 +1,13 @@
 {
-  // Note: No change needed if you use "astro/tsconfigs/strict" or "astro/tsconfigs/strictest"
-  "extends": "astro/tsconfigs/base",
+  "extends": "astro/tsconfigs/strict",
   "compilerOptions": {
     "baseUrl": ".",
+    "checkJs": true,
     "paths": {
       "@components/*": ["src/components/*"],
       "@layouts/*": ["src/layouts/*"],
       "@utils/*": ["src/utils/*"],
       "@styles/*": ["src/styles/*"]
-    },
-    "strictNullChecks": true
+    }
   }
 }

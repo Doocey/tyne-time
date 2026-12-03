@@ -1,9 +1,19 @@
+import type { APIRoute } from "astro";
 import rss from "@astrojs/rss";
 import { getSortedPosts } from "@utils/posts";
 import { SITE_TITLE, SITE_DESCRIPTION } from "../consts";
 
-export async function GET(context) {
+export const GET: APIRoute = async (context) => {
+  if (!context.site) {
+    throw new Error("`site` must be set in astro.config.mjs");
+  }
+
   const posts = await getSortedPosts();
+  const latestPost = posts.at(0);
+
+  if (!latestPost) {
+    throw new Error("No posts found to build the RSS feed");
+  }
 
   return rss({
     xmlns: {
@@ -13,7 +23,7 @@ export async function GET(context) {
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     site: context.site,
-    items: posts?.map((post) => ({
+    items: posts.map((post) => ({
       ...post.data,
       link: post.data.url,
       pubDate: post.data.date,
@@ -28,8 +38,8 @@ export async function GET(context) {
     })),
     customData: [
       "<language>en-GB</language>",
-      `<lastBuildDate>${posts.at(0).data.date.toUTCString()}</lastBuildDate>`,
+      `<lastBuildDate>${latestPost.data.date.toUTCString()}</lastBuildDate>`,
       `<atom:link href="https://www.tynetime.com/rss.xml" rel="self" type="application/rss+xml" />`
     ].join(" ")
   });
-}
+};

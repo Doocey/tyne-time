@@ -5,11 +5,16 @@ import "@fontsource/pt-serif";
 import "@fontsource/pt-serif/700.css";
 import "@styles/global.css";
 
+interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+}
+
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
 const {
   title,
-  excerpt,
   description,
   image = "/images/tyne-time-nufc-blog.svg"
 } = Astro.props;
@@ -42,20 +47,20 @@ const formattedTitle =
   <!-- Primary Meta Tags -->
   <title>{formattedTitle}</title>
   <meta name="title" content={formattedTitle} />
-  <meta name="description" content={description || excerpt} />
+  <meta name="description" content={description} />
 
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content={Astro.url} />
   <meta property="og:title" content={formattedTitle} />
-  <meta property="og:description" content={description || excerpt} />
+  <meta property="og:description" content={description} />
   <meta property="og:image" content={new URL(image, Astro.url)} />
 
   <!-- Twitter -->
   <meta property="twitter:card" content="summary_large_image" />
   <meta property="twitter:url" content={Astro.url} />
   <meta property="twitter:title" content={formattedTitle} />
-  <meta property="twitter:description" content={description || excerpt} />
+  <meta property="twitter:description" content={description} />
   <meta property="twitter:image" content={new URL(image, Astro.url)} />
 
   <!-- Page-specific head content; structured data -->

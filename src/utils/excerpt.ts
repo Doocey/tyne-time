@@ -1,6 +1,14 @@
 import { micromark } from "micromark";
 
-export const createExcerpt = ({ body, characterLimit }) => {
+interface ExcerptOptions {
+  body?: string;
+  characterLimit: number;
+}
+
+export const createExcerpt = ({
+  body = "",
+  characterLimit
+}: ExcerptOptions): string => {
   // Allow the ampersand (&) symbol in the <PostCard />
   return micromark(body)
     .replaceAll("&amp;", "&")
