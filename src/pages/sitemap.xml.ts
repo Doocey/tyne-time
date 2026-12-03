@@ -1,7 +1,8 @@
+import type { APIRoute } from "astro";
 import { getSortedPosts } from "@utils/posts";
 import { slugify } from "@utils/slugify";
 
-export async function GET({ request }) {
+export const GET: APIRoute = async ({ request }) => {
   const { url } = request;
   const { hostname, port, protocol } = new URL(url);
 
@@ -10,6 +11,11 @@ export async function GET({ request }) {
     : `${protocol}//${hostname}:${port}`;
 
   const posts = await getSortedPosts();
+  const latestPost = posts.at(0);
+
+  if (!latestPost) {
+    throw new Error("No posts found to build the sitemap");
+  }
 
   const categories = [
     ...new Set(posts.map((post) => post.data.categories).flat())
@@ -30,7 +36,7 @@ export async function GET({ request }) {
 
   primaryPagesXmlString.push(`<url>
     <loc>${baseUrl}/</loc>
-    <lastmod>${posts[0].data.date.toISOString()}</lastmod>
+    <lastmod>${latestPost.data.date.toISOString()}</lastmod>
     </url>`);
 
   const postsXmlString = posts.map(
@@ -43,7 +49,7 @@ export async function GET({ request }) {
     </image:image>`
         : ""
     }
-    <lastmod>${new Date(singlePost.data.date).toISOString()}</lastmod>
+    <lastmod>${singlePost.data.date.toISOString()}</lastmod>
     </url>`
   );
 
@@ -68,4 +74,4 @@ export async function GET({ request }) {
       "Content-Type": "text/xml"
     })
   });
-}
+};

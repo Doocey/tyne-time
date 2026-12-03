@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "@layouts/BaseLayout.astro";
-import { getSortedPosts } from "@utils/posts";
+import { getSortedPosts, type Post } from "@utils/posts";
 import { slugify, unslugify } from "@utils/slugify";
 
 export async function getStaticPaths() {
@@ -13,6 +13,10 @@ export async function getStaticPaths() {
       posts: posts.filter((post) => post.data.categories.includes(category))
     }
   }));
+}
+
+interface Props {
+  posts: Post[];
 }
 
 const { category } = Astro.params;
