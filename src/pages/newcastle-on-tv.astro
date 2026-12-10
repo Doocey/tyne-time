@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "@layouts/BaseLayout.astro";
 import Hero from "@components/Hero.astro";
+import JSONBroadcastSchema from "@components/JSONBroadcastSchema.astro";
 
 const title = "Newcastle United fixtures on TV";
 const description =
@@ -8,30 +9,51 @@ const description =
 const image = "/images/nufc-tv-fixtures.png";
 
 interface TvListing {
-  country: { name: string };
+  country: string;
   channels: string[];
 }
 
 interface TvFixtures {
   fixture?: string;
   date?: string;
+  venue?: string;
   listings?: TvListing[];
 }
 
-const { fixture, date, listings = [] }: TvFixtures = await fetch(
-  import.meta.env.TV_FIXTURES_URL
-).then((res) => res.json());
+const {
+  fixture,
+  date,
+  venue,
+  listings = []
+}: TvFixtures = await fetch(import.meta.env.TV_FIXTURES_URL).then((res) =>
+  res.json()
+);
 
-const formattedDate =
-  date &&
-  new Date(date).toLocaleString("en-GB", {
-    dateStyle: "short",
-    timeStyle: "short",
-    timeZone: "Europe/London"
-  });
+const parsedDate = date ? new Date(date) : undefined;
+
+const formattedDate = parsedDate?.toLocaleString("en-GB", {
+  dateStyle: "short",
+  timeStyle: "short",
+  timeZone: "Europe/London"
+});
+
+const startDate = parsedDate?.toISOString();
 ---
 
 <BaseLayout title={title} description={description} image={image}>
+  {
+    fixture && startDate && listings.length > 0 && (
+      <JSONBroadcastSchema
+        slot="head"
+        fixture={fixture}
+        startDate={startDate}
+        venue={venue}
+        image={image}
+        listings={listings}
+      />
+    )
+  }
+
   <Hero title={title} backgroundImage={image} slot="hero" />
 
   <p>
@@ -54,7 +76,7 @@ const formattedDate =
             {listings.map(({ country, channels }) => (
               <tr>
                 <td>
-                  <strong>{country.name}</strong>
+                  <strong>{country}</strong>
                 </td>
                 <td>
                   {channels.map((channel) => (
