@@ -1,0 +1,61 @@
+---
+interface Props {
+  fixture: string;
+  startDate: string;
+  venue?: string;
+  competition?: string | null;
+  image: string;
+  listings: { country: string; channels: string[] }[];
+}
+
+const { fixture, startDate, venue, competition, image, listings } =
+  Astro.props;
+
+// expected data from worker is always in format of: "Home Team vs. Away Team"
+const [homeTeam, awayTeam] = fixture.split(" vs. ");
+
+const countriesByChannel = new Map<string, Set<string>>();
+for (const { country, channels } of listings) {
+  for (const channel of channels) {
+    const countries = countriesByChannel.get(channel) ?? new Set<string>();
+    countries.add(country);
+    countriesByChannel.set(channel, countries);
+  }
+}
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "SportsEvent",
+  name: fixture,
+  description: `Where to watch ${fixture} live on TV around the world, with channels listed for ${listings.length} countries.`,
+  url: new URL(Astro.url.pathname, Astro.site),
+  image: new URL(image, Astro.url),
+  sport: "https://www.wikidata.org/wiki/Q2736",
+  eventStatus: "https://schema.org/EventScheduled",
+  startDate,
+  homeTeam: { "@type": "SportsTeam", name: homeTeam },
+  awayTeam: { "@type": "SportsTeam", name: awayTeam },
+  ...(venue && { location: { "@type": "StadiumOrArena", name: venue } }),
+  ...(competition && {
+    superEvent: { "@type": "SportsEvent", name: competition }
+  }),
+  subjectOf: [...countriesByChannel].map(([channel, countries]) => ({
+    "@type": "BroadcastEvent",
+    isLiveBroadcast: true,
+    startDate,
+    publishedOn: {
+      "@type": "BroadcastService",
+      name: channel,
+      areaServed: [...countries].map((country) => ({
+        "@type": "Country",
+        name: country
+      }))
+    }
+  }))
+};
+---
+
+<script
+  type="application/ld+json"
+  set:html={JSON.stringify(schema).replace(/</g, "\\u003c")}
+/>
