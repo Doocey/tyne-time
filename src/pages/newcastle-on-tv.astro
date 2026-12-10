@@ -17,6 +17,7 @@ interface TvFixtures {
   fixture?: string;
   date?: string;
   venue?: string;
+  competition?: string | null;
   listings?: TvListing[];
 }
 
@@ -24,6 +25,7 @@ const {
   fixture,
   date,
   venue,
+  competition,
   listings = []
 }: TvFixtures = await fetch(import.meta.env.TV_FIXTURES_URL).then((res) =>
   res.json()
@@ -48,6 +50,7 @@ const startDate = parsedDate?.toISOString();
         fixture={fixture}
         startDate={startDate}
         venue={venue}
+        competition={competition}
         image={image}
         listings={listings}
       />

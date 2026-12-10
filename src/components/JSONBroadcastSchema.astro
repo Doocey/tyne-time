@@ -3,11 +3,13 @@ interface Props {
   fixture: string;
   startDate: string;
   venue?: string;
+  competition?: string | null;
   image: string;
   listings: { country: string; channels: string[] }[];
 }
 
-const { fixture, startDate, venue, image, listings } = Astro.props;
+const { fixture, startDate, venue, competition, image, listings } =
+  Astro.props;
 
 // expected data from worker is always in format of: "Home Team vs. Away Team"
 const [homeTeam, awayTeam] = fixture.split(" vs. ");
@@ -34,6 +36,9 @@ const schema = {
   homeTeam: { "@type": "SportsTeam", name: homeTeam },
   awayTeam: { "@type": "SportsTeam", name: awayTeam },
   ...(venue && { location: { "@type": "StadiumOrArena", name: venue } }),
+  ...(competition && {
+    superEvent: { "@type": "SportsEvent", name: competition }
+  }),
   subjectOf: [...countriesByChannel].map(([channel, countries]) => ({
     "@type": "BroadcastEvent",
     isLiveBroadcast: true,
