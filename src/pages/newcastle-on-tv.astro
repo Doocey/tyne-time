@@ -72,8 +72,11 @@ const startDate = parsedDate?.toISOString();
       <>
         <h2>
           {fixture}
-          <span>({formattedDate})</span>
+          <span>
+            ({formattedDate}){competition && <> &bull; {competition}</>}
+          </span>
         </h2>
+
         <table>
           <tbody>
             {listings.map(({ country, channels }) => (
